@@ -139,7 +139,12 @@ Die Version wird im selben PR erhöht, der die Änderung bringt. Nach dem Merge 
 - **Branch Protection auf `main`:** Merge nur, wenn alle 7 CI-Jobs grün sind. Direkte Pushes auf `main` sind damit für normale Mitglieder gesperrt. Ein Review ist nicht Pflicht (D3).
 - Details und Begründung: [P3 – Continuous Integration](P3-Continuous-Integration.md#6-kopplung-an-die-branching-strategie-d2).
 
+## 8. Releases und Registry (seit P3b, 30.11.2026)
+
+- Push auf `main` → Images `:main` und `:sha-<commit>` in GHCR.
+- Git-Tag `<dienst>/v<x.y.z>` → CI testet erneut und publiziert `:<x.y.z>`, `:<x.y>` und `:sha-<commit>`. Der Tag muss zu `__version__` passen, sonst bricht die Pipeline ab.
+- Details: [P3b – Artefakt-Repository](P3b-Artefakt-Repository.md#3-namenskonvention-und-versionierung).
+
 ## Geplante Anpassungen
 
-- **P3b:** Ein Push eines Tags `<dienst>/v<version>` publiziert das Image in die Registry.
-- **P4:** Tags lösen das Deployment aus (Staging automatisch, Production mit Freigabe).
+- **P4:** `main` wird automatisch auf Staging deployt, Release-Tags mit Freigabe auf Production.

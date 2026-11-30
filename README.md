@@ -40,6 +40,7 @@ Hier befinden sich die Dokumentationen zu unserem Projekt.
 - [P2 – Applikation v1 mit Unit Tests](Dokumentation/P2-Applikation-v1.md): Architektur, Endpoints, Fehlerfälle, Testkonzept und KI-Nachweis
 - [D2 – Branching-Strategie und Semantic Versioning](Dokumentation/D2-Branching-und-SemVer.md): GitHub Flow, Branch-Namen, Merge-Wege, Version pro Dienst
 - [P3 – Continuous Integration](Dokumentation/P3-Continuous-Integration.md): GitHub-Actions-Pipeline, Teststufen, Variantenvergleich mit Läufen, Branch-Trigger
+- [P3b – Artefakt-Repository](Dokumentation/P3b-Artefakt-Repository.md): Docker-Images in GHCR, Tags, Rechte, Nachweis, Verwendung in P4
 - [D3 – Meetings und Arbeitsprozesse](Dokumentation/D3-Meetings-und-Arbeitsprozesse.md): Meetings, Rollen, Kanban-Regeln, PR-Checkliste, Retro-Log
 
 Code:
@@ -128,9 +129,10 @@ Die Zusammenarbeit erfolgt über GitHub mit folgenden Grundsätzen:
 
 Umgesetzt (P3): Bei jedem Pull Request und auf `main` laufen Lint, Unit Tests, Integrationstests mit PostgreSQL, Docker-Build und E2E-Test für beide Dienste ([Details](Dokumentation/P3-Continuous-Integration.md)).
 
+Umgesetzt (P3b): Nach jedem Merge publiziert die CI die getesteten Images nach GHCR ([Flughafenservice](https://github.com/users/SilvanHahnTBZ/packages/container/package/m324-airport-service), [Flugservice](https://github.com/users/SilvanHahnTBZ/packages/container/package/m324-flight-service), [Details](Dokumentation/P3b-Artefakt-Repository.md)).
+
 Geplant:
 
-- P3b: versionierte Docker-Images in eine Registry publizieren
 - P4: Deployment und Rollback
 
 ## KI-Nutzung
