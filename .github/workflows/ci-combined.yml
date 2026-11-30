@@ -2,12 +2,11 @@
 #
 #   ein Job: Lint → Unit + Integration (beide Dienste) → Docker-Build → E2E
 #
-# Nach dem Variantenvergleich nur noch manuell auslösbar.
+# Lief während des Vergleichs bei jedem PR mit (Läufe in der P3-Doku).
+# Nach dem Entscheid für Variante B nur noch manuell auslösbar.
 name: CI kombiniert (Variante A)
 
 on:
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
