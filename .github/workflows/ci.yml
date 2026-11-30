@@ -257,12 +257,11 @@ jobs:
             docker tag "m324/${{ matrix.service }}:local" "$t"
             docker push "$t"
           done
-          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "${tags[0]}")
+          # Das geladene Image hat mehrere RepoDigests (auch m324/...); wir wollen den aus GHCR.
+          digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "${tags[0]}" | grep '^ghcr.io/' | head -n1)
           {
             echo "### Publiziert: ${{ matrix.service }} ${{ steps.tags.outputs.version }}"
-            echo "| Tag | |"
-            echo "|---|---|"
-            for t in "${tags[@]}"; do echo "| \`$t\` | |"; done
+            for t in "${tags[@]}"; do echo "- \`$t\`"; done
             echo ""
             echo "Digest: \`$digest\`"
             echo "Commit: \`$GITHUB_SHA\`"
