@@ -1,6 +1,7 @@
 # Lokale Entwicklungsumgebung: zwei getrennte Datenbanken und beide Dienste.
 # Start:  docker compose -f Code/docker-compose.yml up --build
 # Nur Datenbanken (Dienste mit uvicorn starten):  docker compose -f Code/docker-compose.yml up airport-db flight-db
+# CI (P3): Images werden einmal gebaut, mit Tag m324/<dienst>:local geladen und mit --no-build gestartet.
 # Die Passwörter gelten nur lokal. Für Staging/Production kommen sie aus Secrets (P4).
 
 services:
@@ -32,23 +33,33 @@ services:
 
   airport-service:
     build: ./airport-service
+    image: m324/airport-service:local
     environment:
       DATABASE_URL: postgresql+psycopg://airport:airport@airport-db:5432/airports
     ports:
       - "8001:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      retries: 20
     depends_on:
       airport-db:
         condition: service_healthy
 
   flight-service:
     build: ./flight-service
+    image: m324/flight-service:local
     environment:
       DATABASE_URL: postgresql+psycopg://flight:flight@flight-db:5432/flights
       AIRPORT_SERVICE_URL: http://airport-service:8000
     ports:
       - "8002:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      retries: 20
     depends_on:
       flight-db:
         condition: service_healthy
       airport-service:
-        condition: service_started
+        condition: service_healthy
