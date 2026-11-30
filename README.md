@@ -39,6 +39,7 @@ Hier befinden sich die Dokumentationen zu unserem Projekt.
 - [P1 – Projekt und Infrastruktur](Dokumentation/P1-Projekt-und-Infrastruktur.md) mit Technologieentscheid und KI-Nachweis
 - [P2 – Applikation v1 mit Unit Tests](Dokumentation/P2-Applikation-v1.md): Architektur, Endpoints, Fehlerfälle, Testkonzept und KI-Nachweis
 - [D2 – Branching-Strategie und Semantic Versioning](Dokumentation/D2-Branching-und-SemVer.md): GitHub Flow, Branch-Namen, Merge-Wege, Version pro Dienst
+- [P3 – Continuous Integration](Dokumentation/P3-Continuous-Integration.md): GitHub-Actions-Pipeline, Teststufen, Variantenvergleich mit Läufen, Branch-Trigger
 - [D3 – Meetings und Arbeitsprozesse](Dokumentation/D3-Meetings-und-Arbeitsprozesse.md): Meetings, Rollen, Kanban-Regeln, PR-Checkliste, Retro-Log
 
 Code:
@@ -123,14 +124,14 @@ Die Zusammenarbeit erfolgt über GitHub mit folgenden Grundsätzen:
 
 ## CI/CD
 
-Im Verlauf des Projekts wird eine CI/CD-Pipeline implementiert.
+[![CI](https://github.com/SilvanHahnTBZ/M324-devops-gruppenprojekt-G1/actions/workflows/ci.yml/badge.svg)](https://github.com/SilvanHahnTBZ/M324-devops-gruppenprojekt-G1/actions/workflows/ci.yml)
 
-Geplante Funktionen:
+Umgesetzt (P3): Bei jedem Pull Request und auf `main` laufen Lint, Unit Tests, Integrationstests mit PostgreSQL, Docker-Build und E2E-Test für beide Dienste ([Details](Dokumentation/P3-Continuous-Integration.md)).
 
-- Automatische Ausführung von Tests
-- Überprüfung der Codequalität
-- Automatisierte Build-Prozesse
-- Optionales Deployment
+Geplant:
+
+- P3b: versionierte Docker-Images in eine Registry publizieren
+- P4: Deployment und Rollback
 
 ## KI-Nutzung
 

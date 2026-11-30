@@ -133,7 +133,13 @@ Die Version wird im selben PR erhöht, der die Änderung bringt. Nach dem Merge 
 3. Branch nach Schema aus Kapitel 2 erstellen.
 4. PR mit `Closes #<nr>` öffnen, Checkliste aus D3 abhaken, mergen.
 
+## 7. CI-Kopplung (seit P3, 30.11.2026)
+
+- Die CI ([`ci.yml`](../.github/workflows/ci.yml)) läuft bei jedem **Pull Request auf `main`** und bei jedem **Push auf `main`** (nach dem Merge), nicht beim Push auf Arbeitsbranches.
+- **Branch Protection auf `main`:** Merge nur, wenn alle 7 CI-Jobs grün sind. Direkte Pushes auf `main` sind damit für normale Mitglieder gesperrt. Ein Review ist nicht Pflicht (D3).
+- Details und Begründung: [P3 – Continuous Integration](P3-Continuous-Integration.md#6-kopplung-an-die-branching-strategie-d2).
+
 ## Geplante Anpassungen
 
-- **P3:** Branch Protection auf `main`: Merge nur, wenn die CI grün ist.
+- **P3b:** Ein Push eines Tags `<dienst>/v<version>` publiziert das Image in die Registry.
 - **P4:** Tags lösen das Deployment aus (Staging automatisch, Production mit Freigabe).
