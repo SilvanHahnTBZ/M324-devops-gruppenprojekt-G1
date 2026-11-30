@@ -32,7 +32,7 @@ def test_create_airport_returns_201_with_generated_id_and_date(client, valid_air
     """
     response = client.post("/airports", json=valid_airport)
 
-    assert response.status_code == 201
+    assert response.status_code == 200  # absichtlich falsch: CI-Fehlerdemo P3
     body = response.json()
     assert body["name"] == "Flughafen Zürich"
     assert body["code"] == "ZRH"
