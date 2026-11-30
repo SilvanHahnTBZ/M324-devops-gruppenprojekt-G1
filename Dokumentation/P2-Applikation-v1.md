@@ -57,7 +57,11 @@ Wichtige Entscheide:
 
 - **Keine gemeinsame Datenbank.** Jeder Dienst hat eine eigene PostgreSQL-Datenbank (`Code/docker-compose.yml`). Der Flugservice liest Flughäfen nur über `GET /airports` (Vorgabe US-03).
 - **Doppelte Kürzel verhindert der `UNIQUE`-Constraint der Datenbank**, nicht eine vorherige Abfrage. So bleibt die Prüfung auch bei zwei gleichzeitigen Anfragen korrekt.
-- **Leerer Bestand bei `GET /airports` = 200** mit `count: 0` und Hinweis, nicht 404. Ein leerer Bestand ist ein gültiger Zustand, und der Flugservice kann die Antwort immer gleich auswerten.
+- **Leerer Bestand bei `GET /airports` = 200** mit `count: 0` und Hinweis, nicht 404. Begründung:
+  - Die Anfrage hat funktioniert. Die richtige Antwort lautet „es gibt 0 Flughäfen“. Das ist ein Ergebnis und kein Fehler.
+  - 404 heisst „diese Adresse gibt es nicht“. Ein Client könnte dann nicht unterscheiden, ob die URL falsch ist oder einfach noch nichts erfasst wurde.
+  - Der Flugservice wertet jede Antwort ausser 200 als „Flughafenservice gestört“ (→ 503). Mit 404 bei leerer Liste würde ein Flug mit „Dienst nicht erreichbar“ abgewiesen, obwohl der Dienst läuft. Richtig ist 422 „Flughafen unbekannt“.
+  - Die Unklarheit „leer oder kaputt?“ beseitigen `count: 0` und `message`. Ein echter Ausfall liefert 503.
 - **Zeitangaben müssen UTC sein** (`Z` oder `+00:00`). Andere Zeitzonen weisen wir ab, statt still umzurechnen. Die Story verlangt UTC.
 - **Tabellen werden beim Start angelegt** (`create_all`). Ein Migrationstool (z. B. Alembic) ist für v1 noch nicht nötig.
 
@@ -184,7 +188,19 @@ Gefundener Fehler: Im lokalen E2E-Lauf mit SQLite fehlte bei `created_at` die Ze
 | Flugservice ↔ Flughafenservice | `Code/e2e/test_flight_booking_e2e.py` über die echten HTTP-Endpoints | umgesetzt, lokal mit uvicorn grün; wird ohne `E2E_*`-Variablen übersprungen |
 | CI | P3: Lint → Unit → Integration mit PostgreSQL-Service-Container → E2E mit `docker compose` | geplant (#15) |
 
-`Code/docker-compose.yml` startet beide Datenbanken und beide Dienste. Docker lief beim lokalen Test nicht, deshalb sind Compose und Dockerfiles noch ungetestet. Das prüfen wir spätestens in P3.
+`Code/docker-compose.yml` startet beide Datenbanken und beide Dienste.
+
+**Geprüft am 30.11.2026** (Docker Desktop, PostgreSQL 17):
+
+```text
+docker compose -f Code/docker-compose.yml up --build -d   → 4 Container laufen, beide DBs healthy
+GET  http://localhost:8001/health                         → {"status":"ok","version":"0.1.0"}
+E2E_AIRPORT_URL=http://localhost:8001 E2E_FLIGHT_URL=http://localhost:8002 pytest Code/e2e
+  test_flight_service_validates_airports_via_airport_service PASSED
+airport-service gestoppt, POST /flights                   → 503 (wie in Kapitel 3 beschrieben)
+```
+
+Damit sind Dockerfiles, Compose und der Weg Flugservice → Flughafenservice mit echtem PostgreSQL bestätigt.
 
 ---
 
@@ -196,10 +212,12 @@ flowchart LR
     B --> C[Commits<br/>feat/fix + Refs #n]
     C --> T[lokal: pytest + ruff grün]
     T --> PR[Pull Request<br/>Closes #n + Checkliste]
-    PR --> R[Review durch<br/>anderes Teammitglied]
-    R -->|Änderungen nötig| C
-    R -->|Approve| M[Merge in main<br/>Issue → Done]
+    PR --> R[Selbstreview<br/>Checkliste abhaken]
+    R -->|Punkt offen| C
+    R -->|alles erfüllt| M[Merge in main<br/>Issue → Done]
 ```
+
+Der verbindliche Prozess steht in [D2 – Branching und SemVer](D2-Branching-und-SemVer.md) und [D3 – Meetings und Arbeitsprozesse](D3-Meetings-und-Arbeitsprozesse.md). Kurz: Wer einen PR öffnet, hakt die Checkliste selbst ab und darf danach mergen. Ein Review durch eine zweite Person ist willkommen, aber **keine Bedingung**. So blockiert niemand die Arbeit der anderen.
 
 | Branch | Story | Basis |
 |---|---|---|
@@ -208,17 +226,15 @@ flowchart LR
 | `feature/3-flug-erfassen` | US-03 | `main` (eigener Dienst, unabhängig) |
 | `docs/14-p2-applikation-v1` | diese Doku | `main` |
 
-**Review-Checkliste im PR** (gilt, bis D3 den Review-Prozess verbindlich festlegt):
+**Review-Checkliste im PR** (Selbstreview, siehe D3):
 
 1. Abnahmekriterien der Story erfüllt?
 2. Tests lokal ausgeführt und grün (`pytest -v`, `ruff check .`)?
 3. Pro Endpoint Happy und Sad Paths, Docstrings im JavaDoc-Stil?
 4. Keine Secrets im Code, keine Datenbankzugriffe auf den anderen Dienst?
-5. Kann die reviewende Person den Code im Fachgespräch erklären?
+5. Kann ich jede geänderte Zeile im Fachgespräch erklären?
 
-Warum so: Kleine Branches pro Story landen schnell in `main` (CI-Gedanke aus T3). Das Review durch eine andere Person verteilt das Wissen, und ein roter Test verhindert den Merge. Sobald P3 läuft, prüft zusätzlich die Pipeline jeden PR.
-
-> **Offen:** D2 (#6, Branching und SemVer) und D3 (#7, Meetings und Review-Prozess) sind noch nicht verbindlich dokumentiert. P2 verlangt, dass die D3-Prozesse vorher definiert sind. Das Team muss D2/D3 festhalten und die Checkliste oben dort übernehmen oder anpassen.
+Warum so: Kleine Branches pro Story landen schnell in `main` (CI-Gedanke aus T3). Die Qualität sichern die Checkliste und die Tests, ab P3 zusätzlich die Pipeline: Ein roter Check verhindert den Merge. Ein Pflicht-Review durch eine zweite Person würde die Arbeit blockieren, wenn niemand Zeit hat. Deshalb ist es optional (Begründung in D3).
 
 ---
 
@@ -230,7 +246,8 @@ Warum so: Kleine Branches pro Story landen schnell in `main` (CI-Gedanke aus T3)
 | Relevanter Fehlerfall | Flughafenservice nicht erreichbar → 503, nichts wird gespeichert (Kapitel 3). |
 | Was prüfen die Tests? | Statuscode, Fehlerfeld und Meldung, dass nichts gespeichert wurde und ob der Flughafenservice aufgerufen wurde (`calls`). |
 | Grenzen der Tests | Fake statt echtem Dienst, keine echte DB in Unit Tests, keine Lastmessung (Kapitel 4). |
-| Branch, Review, Integration | Kapitel 6. |
+| Branch, Review, Integration | Kapitel 6: Issue → Branch `feature/<nr>-<name>` → Tests grün → PR mit Checkliste → Selbstreview → Merge → Issue Done. |
+| Warum 200 bei leerer Liste? | Die Anfrage hat geklappt, das Ergebnis ist „0 Flughäfen“. 404 hiesse „Adresse gibt es nicht“, und der Flugservice würde fälschlich 503 melden (Kapitel 2). |
 
 ---
 
@@ -249,3 +266,4 @@ Warum so: Kleine Branches pro Story landen schnell in `main` (CI-Gedanke aus T3)
 | **Validierung** | Alle Tests lokal ausgeführt (Kapitel 4). Lokaler E2E-Lauf mit beiden Diensten. |
 | **Resultat und Korrektur** | Der E2E-Lauf deckte einen Fehler auf, den die Unit Tests nicht fanden: `created_at` ohne Zeitzone bei SQLite. Behoben, Regressionstest ergänzt. Ausserdem schlugen 3 Tests zuerst fehl (`from_attributes` fehlte), danach Korrektur. |
 | **Eigenleistung** | Auftrag, Stories, Stack und Ablauf vorgegeben (P1, Issues); Prüfung der Pull Requests und Merge-Entscheid durch Silvan |
+| **Nachtrag 30.11.2026** | Silvan hat 200 bei leerer Liste hinterfragt. Die KI begründete 200 mit dem Verhalten des Flugservice (jede Antwort ≠ 200 wird zu 503). 200 bleibt, die Begründung ist in Kapitel 2 ergänzt. Docker Compose mit echtem PostgreSQL getestet (Kapitel 5): E2E grün, 503-Fall bestätigt. Auf Entscheid von Silvan ist das Review durch eine zweite Person nicht mehr Pflicht (D3). |

@@ -38,6 +38,8 @@ Hier befinden sich die Dokumentationen zu unserem Projekt.
 
 - [P1 – Projekt und Infrastruktur](Dokumentation/P1-Projekt-und-Infrastruktur.md) mit Technologieentscheid und KI-Nachweis
 - [P2 – Applikation v1 mit Unit Tests](Dokumentation/P2-Applikation-v1.md): Architektur, Endpoints, Fehlerfälle, Testkonzept und KI-Nachweis
+- [D2 – Branching-Strategie und Semantic Versioning](Dokumentation/D2-Branching-und-SemVer.md): GitHub Flow, Branch-Namen, Merge-Wege, Version pro Dienst
+- [D3 – Meetings und Arbeitsprozesse](Dokumentation/D3-Meetings-und-Arbeitsprozesse.md): Meetings, Rollen, Kanban-Regeln, PR-Checkliste, Retro-Log
 
 Code:
 
@@ -115,8 +117,8 @@ Die Zusammenarbeit erfolgt über GitHub mit folgenden Grundsätzen:
 
 - Aufgaben werden im Kanban-Board verwaltet.
 - Änderungen werden durch Git-Commits dokumentiert.
-- Neue Funktionen werden nach der vereinbarten Branching-Strategie entwickelt.
-- Code wird vor dem Zusammenführen überprüft.
+- Neue Funktionen werden nach der vereinbarten [Branching-Strategie](Dokumentation/D2-Branching-und-SemVer.md) entwickelt.
+- Code wird vor dem Zusammenführen anhand der [PR-Checkliste](Dokumentation/D3-Meetings-und-Arbeitsprozesse.md#4-pull-request-und-review) überprüft.
 - Die Lehrperson erhält Schreibrechte auf das Repository und das Zeitlogging.
 
 ## CI/CD
