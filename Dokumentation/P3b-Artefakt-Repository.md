@@ -131,7 +131,22 @@ flight-service   ghcr.io/silvanhahntbz/m324-flight-service:main   Up (healthy)
 pytest Code/e2e  → 1 passed
 ```
 
-**Release-Tag `0.1.0`:** Die Git-Tags `airport-service/v0.1.0` und `flight-service/v0.1.0` stammen aus D2. Sie wurden gesetzt, bevor es die CI gab, und zeigen auf einen Commit ohne Workflow. Deshalb haben sie noch kein Image ausgelöst. Der App-Code ist seither unverändert (`git diff` leer). Das erste SemVer-Image entsteht mit dem nächsten Release-Tag (siehe Kapitel 7).
+**Release `0.1.0`** ([Lauf airport](https://github.com/SilvanHahnTBZ/M324-devops-gruppenprojekt-G1/actions/runs/46382612218), [Lauf flight](https://github.com/SilvanHahnTBZ/M324-devops-gruppenprojekt-G1/actions/runs/46382611244), Commit `916eabd`):
+
+```text
+Tag airport-service/v0.1.0:
+  Publiziert: …/m324-airport-service:0.1.0 …:0.1 …:sha-916eabd (sha256:64f95445…6228201)
+  flight-service: Publizieren: false   ← Tag betrifft den anderen Dienst
+Tag flight-service/v0.1.0:
+  Publiziert: …/m324-flight-service:0.1.0 …:0.1 …:sha-916eabd (sha256:7f046f3b…f127505)
+
+AIRPORT_SERVICE_VERSION=0.1.0 FLIGHT_SERVICE_VERSION=0.1.0 docker compose … up --no-build --wait
+  beide Dienste healthy, pytest Code/e2e → 1 passed
+```
+
+Der Digest von `:0.1.0` ist identisch mit `:main` und `:sha-916eabd` aus dem Merge-Lauf. Es ist also bitgenau dasselbe Image, nur mit zusätzlichem Namen.
+
+Hinweis zur Historie: Die Tags `*/v0.1.0` wurden in D2 gesetzt, bevor es die CI gab. Sie zeigten auf einen Commit ohne Workflow und hatten deshalb nie ein Image ausgelöst. Silvan hat am 30.11.2026 entschieden, sie auf `916eabd` zu verschieben. Das war vertretbar, weil der App-Code seither unverändert ist (`git diff` auf `app/`, Dockerfile und requirements leer) und unter `0.1.0` noch nie etwas publiziert war. Ab jetzt gilt: Release-Tags werden nie mehr verschoben (Kapitel 3).
 
 ## 7. Verwendung in P4 (Deployment und Release)
 
@@ -184,4 +199,4 @@ Geplant für P4: In Production per Digest (`…@sha256:…`) statt per Tag deplo
 | **Geprüfte Stelle** | Log des Publish-Jobs im Lauf 46381102121 |
 | **Resultat** | Fehler gefunden: Ausgegeben wurde `m324/airport-service@sha256:…`, weil das geladene Image mehrere RepoDigests hat. Korrigiert auf den Eintrag mit `ghcr.io/`. Der Digest selbst stimmt mit dem lokalen `docker pull` überein. |
 | **Weitere Prüfung** | Behauptung „Images von GHCR sind über das Label mit dem öffentlichen Repo verknüpft und damit öffentlich“ → mit anonymem `docker pull` nach `docker logout` geprüft: funktioniert. |
-| **Eigene Schlussfolgerung** | GHCR gewählt (Vorschlag der KI, Kapitel 2). Die alten `v0.1.0`-Tags werden nicht verschoben, ohne dass Silvan entscheidet (Kapitel 6). |
+| **Eigene Schlussfolgerung** | GHCR gewählt (Vorschlag der KI, Kapitel 2). Silvan hat entschieden, die alten `v0.1.0`-Tags zu verschieben statt bis zum nächsten Release zu warten (Kapitel 6). |
